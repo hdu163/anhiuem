@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#050509">
+<title>Một điều anh muốn nói</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+/* Sửa font chữ chuẩn Tiếng Việt mượt trên iOS, Android, PC */
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  min-height:100dvh;
+  overflow:hidden;
+  background:#050509;
+  color:#fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+button{font:inherit;color:inherit}
+.screen{position:fixed;inset:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hidden{display:none!important}
+
+/* --- MÀN HÌNH KHÓA PRIVATE --- */
+#lock-screen {
+  position: fixed;
+  inset: 0;
+  background: #050509;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.lock-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 35px 25px;
+  border-radius: 24px;
+  text-align: center;
+  width: min(90%, 360px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lock-box h2 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 8px;
+  letter-spacing: 0.5px;
+}
+.lock-box p {
+  font-size: 12px;
+  opacity: 0.5;
+  margin-bottom: 24px;
+}
+.lock-input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: 16px; /* Để iOS không tự zoom màn hình */
+  outline: none;
+  text-align: center;
+  margin-bottom: 14px;
+  transition: border-color 0.3s;
+}
+.lock-input:focus {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.lock-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: #fff;
+  color: #000;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.2s;
+}
+.lock-btn:active {
+  opacity: 0.8;
+}
+#lock-error {
+  color: #ff453a;
+  font-size: 12px;
+  margin-top: 12px;
+  display: none;
+}
+
+/* --- TRANG HOME & CÁC GIAO DIỆN --- */
+#home{background:radial-gradient(circle at 50% 42%,#172047 0,#080b18 28%,#050509 66%)}
+#stars,.stars2{position:absolute;inset:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;opacity:.75;animation:twinkle 3s infinite ease-in-out}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
+.home-content{position:relative;z-index:2;text-align:center;width:min(90%,480px);animation:rise 1.4s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+.kicker{font-size:11px;letter-spacing:5px;text-transform:uppercase;opacity:.55;margin-bottom:24px}
+h1{font-size:clamp(30px,8vw,52px);font-weight:500;line-height:1.18;margin:0 0 14px}
+.subtitle{font-size:13px;line-height:1.7;opacity:.62;margin:0 auto 36px;max-width:340px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choice{position:relative;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.045);border-radius:20px;padding:24px 12px;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);touch-action:manipulation;transition:.35s}
+.choice:hover,.choice:active{transform:translateY(-4px);background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.35)}
+.icon{font-size:25px;margin-bottom:12px}.choice strong{display:block;font-size:15px;font-weight:500;letter-spacing:1px}.choice span{display:block;font-size:10px;opacity:.5;margin-top:7px}
+.hint{font-size:10px;opacity:.3;margin-top:28px;letter-spacing:1px}.sound-toggle{position:absolute;right:18px;bottom:18px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#fff;opacity:.6;z-index:5;touch-action:manipulation}
+
+/* SPACE */
+#space{background:#02030a}
+.space-glow{position:absolute;width:80vmin;height:80vmin;border-radius:50%;background:radial-gradient(circle,rgba(104,125,255,.2),transparent 65%);filter:blur(8px)}
+.planet{position:absolute;width:34vmin;height:34vmin;max-width:260px;max-height:260px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5668b9,#1b214e 45%,#050612 75%);box-shadow:0 0 70px rgba(91,109,255,.25),inset -25px -25px 50px #000;opacity:.8;right:-8vmin;bottom:-7vmin}
+.space-ui{position:relative;z-index:3;text-align:center;width:min(90%,520px)}
+.back{position:absolute;top:24px;left:20px;border:0;background:transparent;opacity:.55;font-size:12px;z-index:5;cursor:pointer}
+.space-title{font-size:13px;letter-spacing:5px;text-transform:uppercase;opacity:.5;margin-bottom:45px}
+.voice-orbit{width:210px;height:210px;margin:auto;border:1px solid rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
+.voice-orbit:before,.voice-orbit:after{content:"";position:absolute;border:1px solid rgba(135,153,255,.22);border-radius:50%;animation:orbit 8s linear infinite}
+.voice-orbit:before{inset:-16px}.voice-orbit:after{inset:16px;animation-direction:reverse;animation-duration:6s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.voice-btn{width:116px;height:116px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.07);font-size:36px;cursor:pointer;box-shadow:0 0 40px rgba(130,150,255,.15);touch-action:manipulation}
+.voice-btn.playing{animation:pulse 1.8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 65px rgba(130,150,255,.35)}}
+.voice-status{margin-top:42px;font-size:12px;opacity:.5;letter-spacing:1px}
+.progress{width:min(78%,400px);height:2px;background:rgba(255,255,255,.12);margin:18px auto;overflow:hidden}.progress i{display:block;width:0;height:100%;background:#fff}
+.note{font-size:12px;opacity:.25;margin-top:18px}
+
+/* HOLE / BOOK */
+#hole{background:#010102}
+.hole-bg{position:absolute;width:65vmin;height:65vmin;border-radius:50%;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 80px rgba(255,255,255,.06),0 0 150px rgba(60,70,110,.08)}
+.hole-ring{position:absolute;width:72vmin;height:72vmin;border-radius:50%;border:1px solid rgba(255,255,255,.09);box-shadow:0 0 25px rgba(255,255,255,.04)}
+.book-wrap{position:relative;z-index:3;width:min(90vw,460px);height:min(72vh,650px);perspective:1800px}
+.book{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.page{position:absolute;inset:0;background:linear-gradient(100deg,#eee9dc,#f8f4e9 48%,#e5dfd1);color:#171717;border-radius:3px 12px 12px 3px;box-shadow:0 15px 45px rgba(0,0,0,.55);padding:clamp(28px,7vw,48px) clamp(24px,7vw,46px);overflow:hidden;transform-origin:left center;backface-visibility:hidden;transition:transform .8s cubic-bezier(.2,.7,.2,1),z-index 0s .4s}
+.page:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.08),transparent 9%,transparent 88%,rgba(0,0,0,.06));pointer-events:none}
+.page.flipped{transform:rotateY(-180deg);z-index:1}
+.page.front{z-index:10}
+.cover{background:radial-gradient(circle at 50% 40%,#25232b,#0d0d11 65%);color:#eee;border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cover:after{display:none}
+.cover .cover-small{font-size:10px;letter-spacing:5px;opacity:.45;margin-bottom:28px}
+.cover h2{font-size:34px;font-weight:400;margin:0 0 12px}.cover p{font-size:11px;opacity:.45;letter-spacing:1px}
+.cover .seal{margin-top:45px;width:44px;height:44px;border:1px solid rgba(255,255,255,.25);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px}
+.page h3{font-size:18px;font-weight:600;margin:0 0 22px;color:#111}.page p{font-size:clamp(13px,3.4vw,16px);line-height:1.8;margin:0;text-align:justify;color:#222}.page .num{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:10px;opacity:.4}
+.book-controls{position:absolute;z-index:20;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:14px}
+.book-controls button{width:45px;height:38px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);border-radius:12px;cursor:pointer;font-size:14px;touch-action:manipulation}
+.book-tip{position:absolute;z-index:20;bottom:70px;left:0;right:0;text-align:center;font-size:10px;opacity:.3}
+
+@media(max-height:650px){.book-wrap{height:70vh}.page{padding:24px 24px}.page p{font-size:12px;line-height:1.65}}
+@supports (height: 100dvh){.screen{height:100dvh}}
+@media (orientation:landscape) and (max-height:600px){
+  .home-content{transform:scale(.82)}
+  .book-wrap{height:82vh;width:min(55vw,460px)}
+  .voice-orbit{width:150px;height:150px}
+  .voice-btn{width:90px;height:90px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- MÀN HÌNH KHÓA (PRIVATE LOCK) -->
+<div id="lock-screen">
+  <div class="lock-box">
+    <h2>Trang web riêng tư</h2>
+    <p>Nhập mật khẩu để xem nội dung</p>
+    <input type="password" id="passInput" class="lock-input" placeholder="Mật khẩu..." autocomplete="off">
+    <button class="lock-btn" onclick="verifyPassword()">Mở khóa</button>
+    <div id="lock-error">Mật khẩu không chính xác!</div>
+  </div>
+</div>
+
+<section id="home" class="screen">
+  <div id="stars"></div>
+  <div class="home-content">
+    <div class="kicker">a little thing from me</div>
+    <h1>Một điều anh muốn nói</h1>
+    <p class="subtitle">Có những điều nếu nói thành lời có lẽ sẽ rất khó.<br>Vậy nên anh viết nó ở đây.</p>
+    <div class="choices">
+      <button class="choice" onclick="openSpace()"><div class="icon">◉</div><strong>VOICE</strong><span>enter the space</span></button>
+      <button class="choice" onclick="openHole()"><div class="icon">⌁</div><strong>READ</strong><span>open the letter</span></button>
+    </div>
+    <div class="hint">hãy chọn cách em muốn xem</div>
+    <button id="muteBtn" class="sound-toggle" onclick="toggleMute()" aria-label="Bật tắt âm thanh">♪</button>
+  </div>
+</section>
+
+<section id="space" class="screen hidden">
+  <button class="back" onclick="goHome()">← quay lại</button>
+  <div class="space-glow"></div><div id="stars2" class="stars2"></div><div class="planet"></div>
+  <div class="space-ui">
+    <div class="space-title">voice · space</div>
+    <div class="voice-orbit"><button id="voiceBtn" class="voice-btn" onclick="toggleVoice()">▶</button></div>
+    <div id="voiceStatus" class="voice-status">chạm để nghe</div>
+    <div class="progress"><i id="voiceProgress"></i></div>
+    <div class="note">Hãy đặt file <b>voice.mp3</b> cùng thư mục với index.html</div>
+  </div>
+  <audio id="audio" src="voice.mp3" preload="metadata"></audio>
+  <audio id="bgMusic" src="music.mp3" preload="metadata" loop></audio>
+</section>
+
+<section id="hole" class="screen hidden">
+  <button class="back" onclick="goHome()">← quay lại</button>
+  <div class="hole-bg"></div><div class="hole-ring"></div>
+  <div class="book-wrap" id="bookWrap">
+    <div class="book" id="book"></div>
+  </div>
+  <div class="book-tip">vuốt sang trái / phải để lật trang</div>
+  <div class="book-controls"><button onclick="prevPage()">‹</button><button onclick="nextPage()">›</button></div>
+</section>
+
+<script>
+// --- XỬ LÝ BẢO MẬT BẰNG MẬT KHẨU ---
+const PASS_CODE = "aiuhinthui";
+
+if (sessionStorage.getItem("isUnlocked") === "true") {
+  document.getElementById("lock-screen").style.display = "none";
+}
+
+function verifyPassword() {
+  const input = document.getElementById("passInput").value;
+  if (input === PASS_CODE) {
+    sessionStorage.setItem("isUnlocked", "true");
+    document.getElementById("lock-screen").style.display = "none";
+  } else {
+    document.getElementById("lock-error").style.display = "block";
+  }
+}
+
+document.getElementById("passInput").addEventListener("keypress", function(e) {
+  if (e.key === "Enter") verifyPassword();
+});
+
+// --- CODE XỬ LÝ GIAO DIỆN & ÂM THANH ---
+let muted=false, audioCtx=null;
+function initSound(){
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended") audioCtx.resume();
+}
+function tone(freq=440,dur=.08,type="sine",gain=.035){
+  if(muted)return; initSound();
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(gain,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);
+  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+}
+function pageSound(){
+  if(muted)return; initSound();
+  const buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*.16,audioCtx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.exp(-i/data.length*8)*.045;
+  const src=audioCtx.createBufferSource(), filter=audioCtx.createBiquadFilter(), g=audioCtx.createGain();
+  filter.type="bandpass";filter.frequency.value=1800;filter.Q.value=.7;
+  src.buffer=buffer;g.gain.value=.7;src.connect(filter);filter.connect(g);g.connect(audioCtx.destination);src.start();
+}
+function transitionSound(){tone(220,.08,"sine",.025);setTimeout(()=>tone(330,.13,"sine",.018),70)}
+function finalSound(){tone(392,.18,"sine",.025);setTimeout(()=>tone(523.25,.35,"sine",.018),130)}
+function toggleMute(){
+  muted=!muted;document.getElementById("muteBtn").textContent=muted?"×":"♪";
+  if(muted){document.getElementById("audio").pause();document.getElementById("bgMusic").pause();}
+}
+function startAmbient(){
+  if(muted)return;
+  const m=document.getElementById("bgMusic");
+  m.volume=.14;m.play().catch(()=>{});
+}
+const letterPages=[
+{cover:true},
+{title:"Gửi em",text:"Thật ra lúc mới quen em, anh chưa từng nghĩ mình sẽ chìm đắm sâu đến vậy. Khi đó, anh chỉ cảm thấy hai đứa rất hợp nhau và nói chuyện với nhau thật thoải mái. Nhưng không biết từ lúc nào, anh đã lỡ động lòng; từ khách sáo đến ỷ lại, từ xa lạ đến thân thuộc."},
+{title:"Nhìn lại",text:"Sau khi hai ta rời xa nhau, anh có cơ hội tiếp xúc với nhiều người và trải qua nhiều chuyện hơn. Nhìn lại, anh mới nhận ra lúc đó mình đã trẻ con và vô tâm đến thế nào. Anh từng nghĩ những điều mình nói, những việc mình làm đều không quá nghiêm trọng, nhưng đến khi mất đi rồi anh mới hiểu rằng có những điều với anh rất nhỏ, lại có thể khiến em tổn thương rất nhiều."},
+{title:"Điều anh tiếc",text:"Anh tiếc vì đã không nhận ra điều đó sớm hơn, và tiếc vì khi còn ở bên nhau, anh đã chưa biết trân trọng em theo cách em xứng đáng."},
+{title:"Hai năm",text:"Anh hiểu sau hai năm, cả anh và em đều đã thay đổi rất nhiều. Anh cũng không muốn mọi thứ phải vội vàng, càng không muốn dùng những lời hứa để thuyết phục em. Anh chỉ mong lần này mình có thể chậm hơn một chút, nói chuyện với nhau nhiều hơn, tìm hiểu lại nhau từ đầu và để em tự cảm nhận xem anh của hiện tại có thật sự khác với anh của hai năm trước hay không."},
+{title:"Không chỉ bằng lời nói",text:"Anh muốn dùng những gì mình làm sau này để chứng minh, thay vì chỉ nói rằng mình đã thay đổi. Anh đã nhìn nhận rõ hơn những thiếu sót của mình và đang cố gắng hoàn thiện bản thân hơn, biết đối mặt với khó khăn thay vì trốn tránh, biết lắng nghe và biết trân trọng hơn."},
+{title:"Nếu em cũng muốn",text:"Anh vẫn còn tình cảm với em, điều đó anh không muốn giấu. Nếu trong lòng em vẫn còn một chút tình cảm dành cho anh, anh mong mình có thể cùng nhau bắt đầu lại từ những điều nhỏ nhất. Để cả hai có cơ hội hiểu nhau hơn, lắng nghe nhau hơn và trân trọng nhau hơn."},
+{title:"Lần này",text:"Anh không muốn quay lại với những gì đã từng có. Anh muốn nếu chúng ta có thể bước lại về phía nhau, thì lần này sẽ là một mối quan hệ tốt đẹp hơn, trưởng thành hơn và nghiêm túc hơn. Anh không dám hứa rằng mình sẽ không bao giờ mắc sai lầm nữa, nhưng anh sẽ cố gắng để trở thành một người đủ trưởng thành để yêu thương, che chở và bảo vệ người mình trân trọng."},
+{title:"Cuối thư",text:"Anh không cần em phải trả lời ngay. Anh chỉ muốn em biết rằng sau tất cả, tình cảm của anh dành cho em vẫn còn ở đó. Và nếu em cũng muốn, anh muốn lần này mình cùng nhau đi lại từ đầu — chậm thôi, nhưng nghiêm túc."}
+];
+
+const book=document.getElementById("book");
+let pageIndex=0;
+function renderBook(){
+  book.innerHTML="";
+  letterPages.forEach((p,i)=>{
+    const el=document.createElement("div"); el.className="page "+(p.cover?"cover":"");
+    if(p.cover) el.innerHTML='<div class="cover-small">A LETTER AFTER TWO YEARS</div><h2>Một điều<br>anh muốn nói</h2><p>chạm hoặc vuốt để mở</p><div class="seal">∞</div>';
+    else el.innerHTML=`<h3>${p.title}</h3><p>${p.text}</p><div class="num">${i} / ${letterPages.length-1}</div>`;
+    el.style.zIndex=letterPages.length-i; el.dataset.i=i; book.appendChild(el);
+  });
+  updatePages();
+}
+function updatePages(){
+  [...book.children].forEach((p,i)=>{p.classList.toggle("flipped",i<pageIndex);p.style.zIndex=i<pageIndex?i:letterPages.length-i});
+}
+function nextPage(){if(pageIndex<letterPages.length-1){pageIndex++;pageSound();if(pageIndex===letterPages.length-1)finalSound();updatePages()}}
+function prevPage(){if(pageIndex>0){pageIndex--;pageSound();updatePages()}}
+let sx=0;
+document.getElementById("bookWrap").addEventListener("touchstart",e=>sx=e.changedTouches[0].clientX,{passive:true});
+document.getElementById("bookWrap").addEventListener("touchend",e=>{let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35)dx<0?nextPage():prevPage()},{passive:true});
+renderBook();
+
+function makeStars(id,n=90){
+ const box=document.getElementById(id);
+ for(let i=0;i<n;i++){let s=document.createElement("i");s.className="star";let z=Math.random()*2.5+.5;s.style.width=z+"px";s.style.height=z+"px";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=(Math.random()*4)+"s";s.style.animationDuration=(2+Math.random()*4)+"s";box.appendChild(s)}
+}
+makeStars("stars",100);makeStars("stars2",140);
+
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden")}
+function openSpace(){initSound();transitionSound();show("space");startAmbient()}
+function openHole(){initSound();transitionSound();show("hole");document.getElementById("bgMusic").pause()}
+function goHome(){transitionSound();document.getElementById("audio").pause();document.getElementById("bgMusic").pause();document.getElementById("voiceBtn").textContent="▶";document.getElementById("voiceBtn").classList.remove("playing");show("home")}
+const audio=document.getElementById("audio"), vb=document.getElementById("voiceBtn"), vs=document.getElementById("voiceStatus"), vp=document.getElementById("voiceProgress");
+function toggleVoice(){
+ initSound();
+ if(audio.paused){audio.play().then(()=>{vb.textContent="Ⅱ";vb.classList.add("playing");vs.textContent="đang phát…"}).catch(()=>{vs.textContent="Chưa tìm thấy voice.mp3";});}
+ else{audio.pause();vb.textContent="▶";vb.classList.remove("playing");vs.textContent="đã tạm dừng"}
+}
+audio.addEventListener("timeupdate",()=>{vp.style.width=(audio.currentTime/audio.duration*100||0)+"%"});
+audio.addEventListener("ended",()=>{vb.textContent="▶";vb.classList.remove("playing");vs.textContent="chạm để nghe";vp.style.width="0%"});
+</script>
+</body>
+</html>
